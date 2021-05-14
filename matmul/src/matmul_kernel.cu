@@ -31,8 +31,8 @@ void matmul_optimized(const int* const matrixA, const int* const matrixB,
     
     int TILE_WIDTH = 32;
 
-    __shared__ float subTileA[TILE_WIDTH][TIlE_WIDTH];
-  	__shared__ float subTileB[TILE_WIDTH][TIlE_WIDTH];
+    __shared__ float subTileA[32][32];
+    __shared__ float subTileB[32][32];
      
     int bx = blockIdx.x;
     int by = blockIdx.y;
@@ -43,9 +43,9 @@ void matmul_optimized(const int* const matrixA, const int* const matrixB,
     int Col = bx * TILE_WIDTH + tx;
     float Pvalue = 0;
 
-    for (int m = 0; m < n/TIlE_WIDTH; ++m) {
-    	subTileA[ty][tx] = A[Row * n + m * TILE_WIDTH + tx];
-    	subTileB[ty][tx] = B[(m*TILE_WIDTH + ty) * n + Col];
+    for (int m = 0; m < n/TILE_WIDTH; ++m) {
+    	subTileA[ty][tx] = matrixA[Row * n + m * TILE_WIDTH + tx];
+    	subTileB[ty][tx] = matrixB[(m*TILE_WIDTH + ty) * n + Col];
     	__syncthreads();
 
     	// Compute phase
@@ -56,6 +56,6 @@ void matmul_optimized(const int* const matrixA, const int* const matrixB,
 
     }
 
-    C[Row * n + Col] = Pvalue;
+    matrixC[Row * n + Col] = Pvalue;
   
 }
