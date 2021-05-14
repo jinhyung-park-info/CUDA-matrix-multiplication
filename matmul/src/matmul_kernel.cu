@@ -28,7 +28,34 @@ void matmul_ref(const int* const matrixA, const int* const matrixB,
 
 void matmul_optimized(const int* const matrixA, const int* const matrixB,
                       int* const matrixC, const int* const d_A, const int* const d_B,  int* const d_C, const int n) {
+    
+    int TILE_WIDTH = 32;
 
-  // TODO: Implement your CUDA code
+    __shared__ float subTileA[TILE_WIDTH][TIlE_WIDTH];
+  	__shared__ float subTileB[TILE_WIDTH][TIlE_WIDTH];
+     
+    int bx = blockIdx.x;
+    int by = blockIdx.y;
+    int tx = threadIdx.x;
+    int ty = threadIdx.y;
+
+    int Row = by * TILE_WIDTH + ty;
+    int Col = bx * TILE_WIDTH + tx;
+    float Pvalue = 0;
+
+    for (int m = 0; m < n/TIlE_WIDTH; ++m) {
+    	subTileA[ty][tx] = A[Row * n + m * TILE_WIDTH + tx];
+    	subTileB[ty][tx] = B[(m*TILE_WIDTH + ty) * n + Col];
+    	__syncthreads();
+
+    	// Compute phase
+    	for (int k = 0; k < TILE_WIDTH; ++k) {
+    		Pvalue += subTileA[ty][k] * subTileB[k][tx];
+    	}
+    	__syncthreads();
+
+    }
+
+    C[Row * n + Col] = Pvalue;
+  
 }
-
