@@ -35,7 +35,6 @@ void matmul_optimized(const int* const matrixA, const int* const matrixB, int* c
     // Launch the device computation threads!
     MatrixMulKernel<<<dimGrid, dimBlock>>>(matrixA, matrixB, matrixC, n);
 
-
 }
 
 
