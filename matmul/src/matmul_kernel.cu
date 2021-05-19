@@ -28,15 +28,6 @@ void matmul_ref(const int* const matrixA, const int* const matrixB,
         matrixC[i * n + j] += matrixA[i * n + k] * matrixB[k * n + j];
 }
 
-void matmul_optimized(const int* const matrixA, const int* const matrixB, int* const matrixC, const int* const d_A, const int* const d_B, int* const d_C, const int n) {
-    
-    dim3 dimGrid(n/TILE_WIDTH, n/TILE_WIDTH, 1);
-    dim3 dimBlock(TILE_WIDTH, TILE_WIDTH, 1);
-    // Launch the device computation threads!
-    MatrixMulKernel<<<dimGrid, dimBlock>>>(matrixA, matrixB, matrixC, n);
-
-}
-
 
 __global__ void MatrixMulKernel(const int* const matrixA, const int* const matrixB, int* const matrixC, const int width) {
 
@@ -67,4 +58,14 @@ __global__ void MatrixMulKernel(const int* const matrixA, const int* const matri
 
     matrixC[Row * width + Col] = Pvalue;
   
+}
+
+
+void matmul_optimized(const int* const matrixA, const int* const matrixB, int* const matrixC, const int* const d_A, const int* const d_B, int* const d_C, const int n) {
+    
+    dim3 dimGrid(n/TILE_WIDTH, n/TILE_WIDTH, 1);
+    dim3 dimBlock(TILE_WIDTH, TILE_WIDTH, 1);
+    // Launch the device computation threads!
+    MatrixMulKernel<<<dimGrid, dimBlock>>>(matrixA, matrixB, matrixC, n);
+
 }
