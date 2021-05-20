@@ -25,7 +25,7 @@ void matmul_ref(const int* const matrixA, const int* const matrixB, int* const m
 }
 
 
-__global__ void matrix_mult_kernel(const int* const d_A, const int* const d_B, int* const d_C, const int n) {
+__global__ void matrix_mult_kernel(const int* const matrixA, const int* const matrixB, int* const matrixC, const int width) {
 
     __shared__ int subTileA[TILE_WIDTH][TILE_WIDTH];
     __shared__ int subTileB[TILE_WIDTH][TILE_WIDTH];
@@ -35,46 +35,43 @@ __global__ void matrix_mult_kernel(const int* const d_A, const int* const d_B, i
     int tx = threadIdx.x;
     int ty = threadIdx.y;
 
-    int Row = by * TILE_WIDTH + ty;
-    int Col = bx * TILE_WIDTH + tx;
-    int Pvalue = 0;
+    int row = by * TILE_WIDTH + ty;
+    int col = bx * TILE_WIDTH + tx;
+    int sum = 0;
 
-    for (int m = 0; m < n/TILE_WIDTH; ++m) {
-    	subTileA[ty][tx] = d_A[Row * n + m * TILE_WIDTH + tx];
-    	subTileB[ty][tx] = d_B[(m*TILE_WIDTH + ty) * n + Col];
+    for (int m = 0; m < width/TILE_WIDTH; ++m) {
+    	subTileA[ty][tx] = matrixA[row * width + m * TILE_WIDTH + tx];
+    	subTileB[ty][tx] = matrixB[(m * TILE_WIDTH + ty) * width + col];
     	__syncthreads();
 
-    	// Compute phase
-	for (int k = 0; k < TILE_WIDTH; ++k) {
-    		Pvalue += subTileA[ty][k] * subTileB[k][tx];
+	    for (int k = 0; k < TILE_WIDTH; ++k) {
+    		sum += subTileA[ty][k] * subTileB[k][tx];
     	}
     	__syncthreads();
 
     }
 
-    d_C[Row * n + Col] = Pvalue;
-    //float value = 0;
-    //int row = blockIdx.y * blockDim.y + threadIdx.y;
-    //int col = blockIdx.x * blockDim.x + threadIdx.x;
+    matrixC[row * width + col] = sum;
 
-    //int k = 0;
-    //for (k = 0; k < n; ++k) {
-	//    value += d_A[row * n + k] * d_B[k * n + col];
-    //}
-    //d_C[row * n + col] = value;
-  
 }
 
 
 void matmul_optimized(const int* const matrixA, const int* const matrixB, int* const matrixC, const int* const d_A, const int* const d_B, int* const d_C, const int n) {
-    int size = n*n*sizeof(int);
+
+    int size = n * n * sizeof(int);
+
     cudaMemcpy((void *)d_A, matrixA, size, cudaMemcpyHostToDevice);
     cudaMemcpy((void *)d_B, matrixB, size, cudaMemcpyHostToDevice);
 
     dim3 dimGrid(n/TILE_WIDTH, n/TILE_WIDTH, 1);
     dim3 dimBlock(TILE_WIDTH, TILE_WIDTH, 1);
-    
-    matrix_mult_kernel<<<dimGrid, dimBlock>>>(d_A, d_B, d_C, n);
+
+    if (n % TILE_WIDTH) {
+        dimGrid.x++;
+        dimGrid.y++;
+    }
+
+    MatrixMulKernel<<<dimGrid, dimBlock>>>(d_A, d_B, d_C, n);
     cudaMemcpy(matrixC, d_C, size, cudaMemcpyDeviceToHost);
 
 }
