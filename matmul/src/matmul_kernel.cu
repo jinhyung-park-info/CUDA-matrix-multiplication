@@ -71,6 +71,8 @@ void matmul_optimized(const int* const matrixA, const int* const matrixB, int* c
     cudaMemcpy((void *)d_B, matrixB, n*n, cudaMemcpyHostToDevice);
 
     dim3 dimGrid(n/TILE_WIDTH, n/TILE_WIDTH, 1);
+    if (n%TILE_WIDTH) dimGrid.x++;
+    if (n%TILE_WIDTH) dimGrid.y++;
     dim3 dimBlock(TILE_WIDTH, TILE_WIDTH, 1);
     
     matrix_mult_kernel<<<dimGrid, dimBlock>>>(d_A, d_B, d_C, n);
