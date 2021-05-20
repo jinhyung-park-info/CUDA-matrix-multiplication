@@ -39,7 +39,13 @@ __global__ void MatrixMulKernel(const int* const matrixA, const int* const matri
     int col = bx * TILE_WIDTH + tx;
     int sum = 0;
 
-    for (int m = 0; m < width/TILE_WIDTH; ++m) {
+    if (width % TILE_WIDTH) {
+        int bound = width / TILE_WIDTH + 1;
+    } else {
+        int bound = width / TILE_WIDTH;
+    }
+
+    for (int m = 0; m < bound; ++m) {
     	subTileA[ty][tx] = matrixA[row * width + m * TILE_WIDTH + tx];
     	subTileB[ty][tx] = matrixB[(m * TILE_WIDTH + ty) * width + col];
     	__syncthreads();
