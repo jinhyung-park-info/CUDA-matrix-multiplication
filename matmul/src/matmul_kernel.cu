@@ -25,7 +25,7 @@ void matmul_ref(const int* const matrixA, const int* const matrixB, int* const m
 }
 
 
-__global__ void matrix_mult_kernel(const int* const matrixA, const int* const matrixB, int* const matrixC, const int width) {
+__global__ void MatrixMulKernel(const int* const matrixA, const int* const matrixB, int* const matrixC, const int width) {
 
     __shared__ int subTileA[TILE_WIDTH][TILE_WIDTH];
     __shared__ int subTileB[TILE_WIDTH][TILE_WIDTH];
