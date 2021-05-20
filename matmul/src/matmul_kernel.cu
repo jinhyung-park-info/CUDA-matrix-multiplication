@@ -58,10 +58,13 @@ __global__ void MatrixMulKernel(const int* const matrixA, const int* const matri
 
 
 void matmul_optimized(const int* const matrixA, const int* const matrixB, int* const matrixC, const int* const d_A, const int* const d_B, int* const d_C, const int n) {
-    
+    cudaMemcpy(d_A, matrixA, n*n, cudaMemcpyHostToDevice);
+    cudaMemcpy(d_B, matrixB, n*n, cudaMemcpyHostToDevice);
+
     dim3 dimGrid(n/TILE_WIDTH, n/TILE_WIDTH, 1);
     dim3 dimBlock(TILE_WIDTH, TILE_WIDTH, 1);
     // Launch the device computation threads!
     MatrixMulKernel<<<dimGrid, dimBlock>>>(d_A, d_B, d_C, n);
+    cudaMemcpy(matrixC, d_C, n*n, cudaMemcpyDeviceToHost);
 
 }
