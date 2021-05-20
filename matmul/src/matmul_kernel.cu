@@ -3,24 +3,20 @@
 #include <chrono>
 #include <assert.h>
 #include "matmul.h"
-using namespace std;
 
-#define TILE_WIDTH 32;
+#define TILE_WIDTH 32
 
-void allocateDeviceMemory(void** M, int size)
-{
+void allocateDeviceMemory(void** M, int size) {
   cudaError_t err = cudaMalloc(M, size);
   assert(err==cudaSuccess);
 }
 
-void deallocateDeviceMemory(void* M)
-{
+void deallocateDeviceMemory(void* M) {
   cudaError_t err = cudaFree(M);
   assert(err==cudaSuccess);
 }
 
-void matmul_ref(const int* const matrixA, const int* const matrixB,
-                int* const matrixC, const int n) {
+void matmul_ref(const int* const matrixA, const int* const matrixB, int* const matrixC, const int n) {
   // You can assume matrixC is initialized with zero
   for (int i = 0; i < n; i++)
     for (int j = 0; j < n; j++)
