@@ -62,6 +62,6 @@ void matmul_optimized(const int* const matrixA, const int* const matrixB, int* c
     dim3 dimGrid(n/TILE_WIDTH, n/TILE_WIDTH, 1);
     dim3 dimBlock(TILE_WIDTH, TILE_WIDTH, 1);
     // Launch the device computation threads!
-    MatrixMulKernel<<<dimGrid, dimBlock>>>(matrixA, matrixB, matrixC, n);
+    MatrixMulKernel<<<dimGrid, dimBlock>>>(d_A, d_B, d_C, n);
 
 }
