@@ -79,7 +79,14 @@ void matmul_optimized(const int* const matrixA, const int* const matrixB, int* c
     cudaMemcpy((void *)d_A, matrixA, size, cudaMemcpyHostToDevice);
     cudaMemcpy((void *)d_B, matrixB, size, cudaMemcpyHostToDevice);
 
-    dim3 dimGrid(n/TILE_WIDTH, n/TILE_WIDTH, 1);
+    int num_cells;
+    if (n % TILE_WIDTH) {
+        num_cells = n / TILE_WIDTH + 1;
+    } else {
+        num_cells = n / TILE_WIDTH;
+    }
+
+    dim3 dimGrid(num_cells, num_cells, 1);
     dim3 dimBlock(TILE_WIDTH, TILE_WIDTH, 1);
 
     MatrixMulKernel<<<dimGrid, dimBlock>>>(d_A, d_B, d_C, n);
