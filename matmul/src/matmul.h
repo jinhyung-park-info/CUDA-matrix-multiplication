@@ -9,6 +9,7 @@ void matmul_optimized(const int* const matrixA, const int* const matrixB,
 
 void allocateDeviceMemory(void** M, int width);
 void deallocateDeviceMemory(void* M);
-__global__ void MatrixMulKernel(const int* const matrixA, const int* const matrixB, int* const matrixC, const int width);
+int get_tile_width(int n);
+__global__ void MatrixMulKernel(const int* const matrixA, const int* const matrixB, int* const matrixC, const int width, int TILE_WIDTH);
 
 #endif
