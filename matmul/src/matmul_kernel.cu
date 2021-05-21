@@ -4,6 +4,8 @@
 #include <assert.h>
 #include "matmul.h"
 
+#define TILE_WIDTH 32
+
 void allocateDeviceMemory(void** M, int size) {
   cudaError_t err = cudaMalloc(M, size);
   assert(err==cudaSuccess);
@@ -24,6 +26,7 @@ void matmul_ref(const int* const matrixA, const int* const matrixB, int* const m
 
 
 __global__ void MatrixMulKernel(const int* const matrixA, const int* const matrixB, int* const matrixC, const int width) {
+    
     __shared__ int subTileA[TILE_WIDTH][TILE_WIDTH];
     __shared__ int subTileB[TILE_WIDTH][TILE_WIDTH];
 
@@ -67,25 +70,6 @@ __global__ void MatrixMulKernel(const int* const matrixA, const int* const matri
     matrixC[row * width + col] = sum;
 
 }
-
-const int get_tile_width(int n) {
-    
-    if (n % 32 == 0) {
-        return 32;
-    } else if (n % 16 == 0) {
-        return 16;
-    } else if (n % 8 == 0) {
-        return 8;
-    } else if (n % 4 == 0) {
-        return 4;
-    } else if (n % 2 == 0) {
-        return 2;
-    } else {
-        return 1;
-    }
-
-}
-
 
 void matmul_optimized(const int* const matrixA, const int* const matrixB, int* const matrixC, const int* const d_A, const int* const d_B, int* const d_C, const int n) {
 
