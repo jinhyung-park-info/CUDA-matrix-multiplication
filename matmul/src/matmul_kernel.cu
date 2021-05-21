@@ -39,35 +39,34 @@ __global__ void MatrixMulKernel(const int* const matrixA, const int* const matri
     int col = bx * TILE_WIDTH + tx;
     int sum = 0;
 
-    if (by * TILE_WIDTH + TILE_WIDTH > width) {
-    	row = width - TILE_WIDTH + ty;
-    }
+    // if (by * TILE_WIDTH + TILE_WIDTH > width) {
+    //	row = width - TILE_WIDTH + ty;
+    //}
 
-    if (bx * TILE_WIDTH + TILE_WIDTH > width) {
-    	col = width - TILE_WIDTH + tx;
-    }
+    //if (bx * TILE_WIDTH + TILE_WIDTH > width) {
+    //	col = width - TILE_WIDTH + tx;
+    //}
 
-    int bound = 0;
+    //int bound = 0;
     
-    if (width % TILE_WIDTH) {
-	bound = width / TILE_WIDTH + 1;
-    } else {
-        bound = width / TILE_WIDTH;
-    }
+    //if (width % TILE_WIDTH) {
+	//bound = width / TILE_WIDTH + 1;
+    //} else {
+    //    bound = width / TILE_WIDTH;
+    //}
 
-    for (int m = 0; m < bound; ++m) {
-	
-	if (m * TILE_WIDTH + tx > width) {
-	    subTileA[ty][tx] = 0;
-	} else {
-            subTileA[ty][tx] = matrixA[row * width + m * TILE_WIDTH + tx];
-	}
-
-	if (m * TILE_WIDTH + ty > width) {
-	    subTileB[ty][tx] = 0;
-	} else {
-	    subTileB[ty][tx] = subTileB[ty][tx] = matrixB[(m * TILE_WIDTH + ty) * width + col];
-	}
+    for (int m = 0; m < (width - 1) / TILE_WIDTH + 1; ++m) {
+        if (row < width && m * TILE_WIDTH + tx < width) {
+            subTileA[ty][tx] = matrixA[row * width + m * TILE_WIDTH + tx];    
+        } else {
+            subTileA[ty][tx] = 0;
+        }
+	    
+        if (col < width && m * TILE_WIDTH + ty < width) {
+            subTileB[ty][tx] = subTileB[ty][tx] = matrixB[(m * TILE_WIDTH + ty) * width + col];
+        } else {
+            subTileB[ty][tx] = 0;
+        }
 
     	__syncthreads();
 
@@ -78,7 +77,9 @@ __global__ void MatrixMulKernel(const int* const matrixA, const int* const matri
 
     }
 
-    matrixC[row * width + col] = sum;
+    if (row < width && col < width) {
+        matrixC[row * width + col] = sum;
+    }
 
 }
 
@@ -89,14 +90,14 @@ void matmul_optimized(const int* const matrixA, const int* const matrixB, int* c
     cudaMemcpy((void *)d_A, matrixA, size, cudaMemcpyHostToDevice);
     cudaMemcpy((void *)d_B, matrixB, size, cudaMemcpyHostToDevice);
 
-    int num_cells;
-    if (n % TILE_WIDTH) {
-        num_cells = n / TILE_WIDTH + 1;
-    } else {
-        num_cells = n / TILE_WIDTH;
-    }
+    //int num_cells;
+    //if (n % TILE_WIDTH) {
+    //    num_cells = n / TILE_WIDTH + 1;
+    //} else {
+    //    num_cells = n / TILE_WIDTH;
+    //}
 
-    dim3 dimGrid(num_cells, num_cells, 1);
+    dim3 dimGrid((n-1) / TILE_WIDTH + 1, (n-1) / TILE_WIDTH + 1, 1);
     dim3 dimBlock(TILE_WIDTH, TILE_WIDTH, 1);
 
     MatrixMulKernel<<<dimGrid, dimBlock>>>(d_A, d_B, d_C, n);
