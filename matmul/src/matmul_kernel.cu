@@ -23,8 +23,7 @@ void matmul_ref(const int* const matrixA, const int* const matrixB, int* const m
 }
 
 
-__global__ void MatrixMulKernel(const int* const matrixA, const int* const matrixB, int* const matrixC, const int width, int TILE_WIDTH) {
-
+__global__ void MatrixMulKernel(const int* const matrixA, const int* const matrixB, int* const matrixC, const int width) {
     __shared__ int subTileA[TILE_WIDTH][TILE_WIDTH];
     __shared__ int subTileB[TILE_WIDTH][TILE_WIDTH];
 
@@ -69,7 +68,7 @@ __global__ void MatrixMulKernel(const int* const matrixA, const int* const matri
 
 }
 
-int get_tile_width(int n) {
+const int get_tile_width(int n) {
     
     if (n % 32 == 0) {
         return 32;
@@ -91,7 +90,7 @@ int get_tile_width(int n) {
 void matmul_optimized(const int* const matrixA, const int* const matrixB, int* const matrixC, const int* const d_A, const int* const d_B, int* const d_C, const int n) {
 
     int size = n * n * sizeof(int);
-    int TILE_WIDTH = get_tile_width(n);
+    const int TILE_WIDTH = get_tile_width(n);
 
     cudaMemcpy((void *)d_A, matrixA, size, cudaMemcpyHostToDevice);
     cudaMemcpy((void *)d_B, matrixB, size, cudaMemcpyHostToDevice);
