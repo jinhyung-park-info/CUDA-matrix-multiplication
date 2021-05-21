@@ -39,13 +39,13 @@ __global__ void MatrixMulKernel(const int* const matrixA, const int* const matri
     int col = bx * TILE_WIDTH + tx;
     int sum = 0;
 
-    //if (by * TILE_WIDTH + TILE_WIDTH >= width) {
-    //	row = width - TILE_WIDTH + ty;
-    //}
+    if (by * TILE_WIDTH + TILE_WIDTH >= width) {
+    	row = width - TILE_WIDTH + ty;
+    }
 
-    //if (bx * TILE_WIDTH + TILE_WIDTH >= width) {
-    //	col = width - TILE_WIDTH + tx;
-    //}
+    if (bx * TILE_WIDTH + TILE_WIDTH >= width) {
+    	col = width - TILE_WIDTH + tx;
+    }
 
     int bound = 0;
     
@@ -86,7 +86,7 @@ void matmul_optimized(const int* const matrixA, const int* const matrixB, int* c
         num_cells = n / TILE_WIDTH;
     }
 
-    dim3 dimGrid(num_cells, num_cells, 1);
+    dim3 dimGrid(n/TILE_WIDTH, n/TILE_WIDTH, 1);
     dim3 dimBlock(TILE_WIDTH, TILE_WIDTH, 1);
 
     MatrixMulKernel<<<dimGrid, dimBlock>>>(d_A, d_B, d_C, n);
