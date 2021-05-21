@@ -39,18 +39,18 @@ __global__ void MatrixMulKernel(const int* const matrixA, const int* const matri
     int col = bx * TILE_WIDTH + tx;
     int sum = 0;
 
-    if (by * TILE_WIDTH + TILE_WIDTH >= width) {
-    	row = width - TILE_WIDTH + ty;
-    }
+    //if (by * TILE_WIDTH + TILE_WIDTH >= width) {
+    //	row = width - TILE_WIDTH + ty;
+    //}
 
-    if (bx * TILE_WIDTH + TILE_WIDTH >= width) {
-    	col = width - TILE_WIDTH + tx;
-    }
+    //if (bx * TILE_WIDTH + TILE_WIDTH >= width) {
+    //	col = width - TILE_WIDTH + tx;
+    //}
 
     int bound = 0;
     
     if (width % TILE_WIDTH) {
-	bound = width / TILE_WIDTH + 1;
+	    bound = width / TILE_WIDTH + 1;
     } else {
         bound = width / TILE_WIDTH;
     }
@@ -79,7 +79,7 @@ void matmul_optimized(const int* const matrixA, const int* const matrixB, int* c
     cudaMemcpy((void *)d_A, matrixA, size, cudaMemcpyHostToDevice);
     cudaMemcpy((void *)d_B, matrixB, size, cudaMemcpyHostToDevice);
 
-    dim3 dimGrid(ceil(n/TILE_WIDTH), ceil(n/TILE_WIDTH), 1);
+    dim3 dimGrid(n/TILE_WIDTH, n/TILE_WIDTH, 1);
     dim3 dimBlock(TILE_WIDTH, TILE_WIDTH, 1);
 
     MatrixMulKernel<<<dimGrid, dimBlock>>>(d_A, d_B, d_C, n);
